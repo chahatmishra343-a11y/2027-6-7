@@ -1,788 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Happy New Year 2027 — 3D Gift</title>
-<style>
-  :root{
-    --bg:#000000;
-    --ink:#fff6ee;
-    --coffee:#4a2f1f;
-    --coffee-soft:#7a533c;
-    --paper:#fffaf2;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    margin:0;
-    min-height:100vh;
-    overflow-x:hidden;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    background:radial-gradient(ellipse at 50% 25%, #0c0a14 0%, #000000 72%);
-    color:var(--ink);
-  }
-
-  /* Ambient overlay canvas for glowing petals & fireworks */
-  #fx{
-    position:fixed;inset:0;width:100%;height:100%;
-    pointer-events:none;z-index:1;
-  }
-
-  /* Sections */
-  section{
-    position:relative;z-index:2;
-    min-height:100vh;width:100%;
-    display:flex;flex-direction:column;
-    align-items:center;justify-content:center;
-    padding:72px 16px 64px;
-  }
-  .scene-canvas{
-    width:min(96vw,760px);
-    height:min(72vh,620px);
-    display:block;
-    cursor:pointer;
-    touch-action:pan-y;
-  }
-  .section-tag{
-    font-size:11px;font-weight:700;letter-spacing:0.24em;
-    text-transform:uppercase;color:rgba(255,235,215,0.68);
-    margin-bottom:4px;text-align:center;
-  }
-  .scroll-cue{
-    position:absolute;bottom:22px;left:50%;transform:translateX(-50%);
-    font-size:11px;font-weight:600;letter-spacing:0.16em;
-    text-transform:uppercase;color:rgba(255,235,215,0.52);
-    animation:bob 2s ease-in-out infinite;
-    user-select:none;
-  }
-  @keyframes bob{
-    0%,100%{transform:translate(-50%,0)}
-    50%{transform:translate(-50%,6px)}
-  }
-
-  /* Minimal Dark Glass Top Controls */
-  .gift-ui{
-    position:fixed;top:16px;right:16px;z-index:20;
-    display:flex;flex-direction:column;align-items:flex-end;gap:8px;
-  }
-  .top-row{display:flex;gap:8px;align-items:center}
-  .glass-btn{
-    background:rgba(255,255,255,0.08);
-    border:1px solid rgba(255,220,175,0.28);
-    color:rgba(255,244,230,0.92);
-    padding:8px 14px;border-radius:999px;
-    font-size:12px;font-weight:600;letter-spacing:0.03em;cursor:pointer;
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    transition:all .2s ease;
-  }
-  .glass-btn:hover{background:rgba(255,215,160,0.16);border-color:rgba(255,215,160,0.55)}
-
-  .gift-panel{
-    display:none;flex-direction:column;gap:10px;
-    background:rgba(12,10,16,0.84);
-    border:1px solid rgba(255,220,175,0.25);
-    padding:14px;border-radius:16px;width:248px;
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    box-shadow:0 14px 36px rgba(0,0,0,0.75);
-  }
-  .gift-panel.open{display:flex}
-  .gift-panel label{
-    font-size:10px;font-weight:700;color:rgba(255,230,200,0.72);
-    letter-spacing:0.08em;text-transform:uppercase;
-  }
-  .gift-panel input,.gift-panel textarea{
-    background:rgba(255,255,255,0.08);
-    border:1px solid rgba(255,220,175,0.28);
-    border-radius:10px;padding:8px 10px;
-    color:#fff;font-size:13px;font-weight:500;
-    font-family:inherit;outline:none;width:100%;resize:none;
-  }
-  .gift-panel input:focus,.gift-panel textarea:focus{border-color:#f472b6;background:rgba(255,255,255,0.12)}
-
-  .swatches{display:flex;gap:8px;align-items:center}
-  .swatch{
-    width:26px;height:26px;border-radius:50%;cursor:pointer;
-    border:2px solid rgba(255,255,255,0.35);
-    box-shadow:0 2px 10px rgba(0,0,0,0.5);
-    transition:transform .15s ease, border-color .15s ease;
-  }
-  .swatch:hover,.swatch.active{transform:scale(1.18);border-color:#fff}
-
-  .share-btn{
-    width:100%;border:none;border-radius:10px;padding:9px 12px;
-    background:linear-gradient(135deg,#ec4899,#fbbf24);
-    color:#14080c;font-weight:700;font-size:12px;cursor:pointer;
-    transition:opacity .2s ease;margin-top:2px;
-  }
-  .share-btn:hover{opacity:0.9}
-
-  /* Coffee-Style Letter Card */
-  .letter-section{
-    padding-bottom:96px;
-  }
-  .letter-card{
-    position:relative;
-    max-width:560px;width:92%;
-    background:var(--paper);
-    color:var(--coffee);
-    border-radius:18px;
-    padding:42px 34px 36px;
-    box-shadow:0 24px 65px rgba(0,0,0,0.68), 0 0 0 1px rgba(255,230,195,0.18);
-    font-family:Georgia,"Times New Roman",serif;
-    line-height:1.82;
-    overflow:hidden;
-  }
-  .letter-card::before{
-    content:"";position:absolute;top:-28px;right:-26px;
-    width:112px;height:112px;border-radius:50%;
-    border:7px solid rgba(122,83,60,0.09);
-    pointer-events:none;
-  }
-  .letter-card::after{
-    content:"";position:absolute;inset:12px;
-    border:1px dashed rgba(122,83,60,0.22);
-    border-radius:12px;pointer-events:none;
-  }
-  .letter-date{
-    font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
-    color:var(--coffee-soft);margin-bottom:18px;
-  }
-  .letter-salutation{
-    font-size:22px;font-weight:700;color:var(--coffee);
-    margin:0 0 14px;
-  }
-  .letter-body{
-    font-size:16px;color:#523423;margin:0 0 24px;white-space:pre-wrap;
-  }
-  .letter-sign{
-    font-size:16px;font-style:italic;color:var(--coffee);
-    text-align:right;margin-top:12px;
-  }
-  .letter-sign span{
-    display:block;font-style:normal;font-weight:700;
-    letter-spacing:0.06em;margin-top:2px;color:var(--coffee-soft);
-  }
-
-  /* Bottom Creator Watermark */
-  .watermark{
-    position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
-    z-index:15;pointer-events:none;user-select:none;
-    font-size:12px;font-weight:500;letter-spacing:0.24em;text-transform:lowercase;
-    color:rgba(255,235,215,0.34);
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Happy New Year 2027 — 3D Gift</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<canvas id="fx"></canvas>
+  <!-- Ambient overlay for floating petals & interactive fireworks -->
+  <canvas id="fx"></canvas>
 
-<!-- Background Music -->
-<audio id="bgMusic" src="snoozybeats-fun-time-upbeat-lofi-248764.mp3" loop preload="auto"></audio>
+  <!-- Background Music -->
+  <audio id="bgMusic" src="snoozybeats-fun-time-upbeat-lofi-248764.mp3" loop preload="auto"></audio>
 
-<!-- Floating Controls -->
-<div class="gift-ui">
-  <div class="top-row">
-    <button class="glass-btn" id="musicBtn" type="button">♪ Music: OFF</button>
-    <button class="glass-btn" id="toggleBtn" type="button">✎ Personalize</button>
+  <!-- Top Controls -->
+  <div class="gift-ui">
+    <div class="top-row">
+      <button class="glass-btn" id="musicBtn" type="button">♪ Music: OFF</button>
+      <button class="glass-btn" id="toggleBtn" type="button">✎ Personalize</button>
+    </div>
+
+    <div class="gift-panel" id="giftPanel">
+      <label for="nameInput">Recipient's Name</label>
+      <input id="nameInput" type="text" maxlength="16" placeholder="Enter name..." autocomplete="off">
+
+      <label for="msgInput">Letter Message</label>
+      <textarea id="msgInput" rows="3" maxlength="280" placeholder="Write your New Year 2027 note..."></textarea>
+
+      <label for="flowerSelect">Choose Flower</label>
+      <div class="flower-chips" id="flowerChips">
+        <button type="button" class="chip active" data-flower="mixed">Bouquet</button>
+        <button type="button" class="chip" data-flower="lily">Lily</button>
+        <button type="button" class="chip" data-flower="sunflower">Sunflower</button>
+        <button type="button" class="chip" data-flower="rose">Rose</button>
+        <button type="button" class="chip" data-flower="tulip">Tulip</button>
+      </div>
+
+      <label>Color Palette</label>
+      <div class="swatches" id="swatches"></div>
+
+      <button class="share-btn" id="copyBtn" type="button">Copy Gift Link</button>
+    </div>
   </div>
-  <div class="gift-panel" id="giftPanel">
-    <label for="nameInput">Recipient's Name</label>
-    <input id="nameInput" type="text" maxlength="16" placeholder="Enter name..." autocomplete="off">
 
-    <label for="msgInput">Personal Letter Message</label>
-    <textarea id="msgInput" rows="3" maxlength="240" placeholder="Wishing you a bright, warm & unforgettable 2027!"></textarea>
+  <!-- SECTION 1: 3D Point-Lines Cake -->
+  <section id="cake-sec">
+    <div class="section-tag">✨ Happy New Year 2027 ✨</div>
+    <canvas id="cakeCanvas" class="scene-canvas"></canvas>
+    <div class="scroll-cue">Scroll for your flowers ↓</div>
+  </section>
 
-    <label>Bouquet Colors</label>
-    <div class="swatches" id="swatches"></div>
+  <!-- SECTION 2: 3D Point-Lines Flowers -->
+  <section id="bouquet-sec">
+    <div class="section-tag" id="flowerTitle">A Fresh Bouquet For You</div>
+    <canvas id="bouquetCanvas" class="scene-canvas"></canvas>
+    <div class="scroll-cue">Scroll for your letter ↓</div>
+  </section>
 
-    <button class="share-btn" id="copyBtn" type="button">Copy Gift Link</button>
-  </div>
-</div>
+  <!-- SECTION 3: Sealed Red-Wax Envelope & White/Brown Coffee Letter -->
+  <section id="letter-sec" class="letter-section">
+    <div class="section-tag">A Letter For You</div>
 
-<!-- SECTION 1: 3D Point-Lines Cake -->
-<section id="cake-sec">
-  <div class="section-tag">✨ Happy New Year 2027 ✨</div>
-  <canvas id="cakeCanvas" class="scene-canvas"></canvas>
-  <div class="scroll-cue">Scroll for your bouquet ↓</div>
-</section>
+    <div class="envelope-stage" id="envelopeStage">
+      <!-- Sealed Envelope -->
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
 
-<!-- SECTION 2: Mixed Point-Lines Bouquet -->
-<section id="bouquet-sec">
-  <div class="section-tag">A Fresh Bouquet For You</div>
-  <canvas id="bouquetCanvas" class="scene-canvas"></canvas>
-  <div class="scroll-cue">Scroll for your letter ↓</div>
-</section>
+        <!-- The white paper letter with warm brown coffee ink -->
+        <article class="letter-paper" id="letterPaper">
+          <div class="letter-date">January 1, 2027</div>
+          <h2 class="letter-salutation" id="letterTo">Dear You,</h2>
+          <p class="letter-body" id="letterBody"></p>
+          <div class="letter-sign">With warmth &amp; wishes,<span>chahat mishra</span></div>
+        </article>
 
-<!-- SECTION 3: Coffee-Style Letter -->
-<section id="letter-sec" class="letter-section">
-  <div class="letter-card">
-    <div class="letter-date">January 1, 2027</div>
-    <h2 class="letter-salutation" id="letterTo">Dear You,</h2>
-    <p class="letter-body" id="letterBody"></p>
-    <div class="letter-sign">With warmth &amp; wishes,<span>chahat mishra</span></div>
-  </div>
-</section>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
 
-<div class="watermark">chahat mishra</div>
+        <!-- Clickable Red Wax Seal -->
+        <button class="wax-seal" id="waxSeal" type="button" aria-label="Open sealed letter">
+          <span>27</span>
+        </button>
+      </div>
 
-<script>
-const THEMES = {
-  pastel: {
-    label:'Pastel Glow',
-    swatch:'linear-gradient(135deg,#7dd3fc,#f9a8d4,#fde68a)',
-    palette:['#ff4da6','#ff9f1c','#ffe600','#00f5d4','#60a5fa','#c084fc','#ffffff'],
-    lily:['#d946ef','#f472b6','#fdf2f8'],
-    sunflower:['#facc15','#f97316','#5c2d16'],
-    rose:['#fb7185','#e11d48','#ffe4e6'],
-    tulip:['#a855f7','#c4b5fd','#ffffff'],
-    breath:['#ffffff','#fde68a']
-  },
-  rose: {
-    label:'Rose & Lily',
-    swatch:'linear-gradient(135deg,#fb7185,#f43f5e,#fecdd3)',
-    palette:['#ff4d79','#fb7185','#f472b6','#fda4af','#fde047','#ffffff'],
-    lily:['#e11d48','#f472b6','#fff1f2'],
-    sunflower:['#fde047','#fb923c','#7c2d12'],
-    rose:['#e11d48','#fb7185','#fecdd3'],
-    tulip:['#f43f5e','#fda4af','#ffffff'],
-    breath:['#fff1f2','#fbcfe8']
-  },
-  lavender: {
-    label:'Lavender Dream',
-    swatch:'linear-gradient(135deg,#8b5cf6,#d946ef,#a5f3fc)',
-    palette:['#a78bfa','#c084fc','#e879f9','#38bdf8','#f0abfc','#ffffff'],
-    lily:['#a855f7','#e879f9','#faf5ff'],
-    sunflower:['#fde047','#f59e0b','#581c87'],
-    rose:['#c084fc','#e9d5ff','#ffffff'],
-    tulip:['#818cf8','#c7d2fe','#f5f3ff'],
-    breath:['#ffffff','#e9d5ff']
-  },
-  ocean: {
-    label:'Ocean Mint',
-    swatch:'linear-gradient(135deg,#10b981,#06b6d4,#3b82f6)',
-    palette:['#38bdf8','#22d3ee','#34d399','#6ee7b7','#fde047','#ffffff'],
-    lily:['#0ea5e9','#38bdf8','#f0f9ff'],
-    sunflower:['#fde047','#2dd4bf','#1e3a8a'],
-    rose:['#06b6d4','#67e8f9','#ecfeff'],
-    tulip:['#10b981','#6ee7b7','#ffffff'],
-    breath:['#ffffff','#bae6fd']
-  },
-  sunset: {
-    label:'Sunset Gold',
-    swatch:'linear-gradient(135deg,#f59e0b,#f97316,#f43f5e)',
-    palette:['#fb923c','#fbbf24','#f87171','#f472b6','#fde047','#ffffff'],
-    lily:['#f97316','#fdba74','#fff7ed'],
-    sunflower:['#facc15','#ea580c','#451a03'],
-    rose:['#f43f5e','#fb7185','#fef3c7'],
-    tulip:['#f59e0b','#fcd34d','#ffffff'],
-    breath:['#fef9c3','#fed7aa']
-  }
-};
+      <div class="seal-hint" id="sealHint">Tap the red seal to open</div>
+    </div>
+  </section>
 
-const DEFAULT_MSG = "May 2027 bring you soft mornings, loud laughs, blooming new beginnings, and quiet moments that feel like a warm cup of coffee.\n\nKeep shining, keep growing, and never forget how loved you are. Happy New Year!";
+  <div class="watermark">chahat mishra</div>
 
-const params = new URLSearchParams(window.location.search);
-let recipientName = (params.get('to') || params.get('name') || "YOU").trim().slice(0, 16) || "YOU";
-let customMessage = (params.get('msg') || DEFAULT_MSG).trim().slice(0, 240);
-let currentThemeKey = THEMES[params.get('theme')] ? params.get('theme') : 'pastel';
-
-const TAU = Math.PI * 2;
-let seed = 20270101;
-function rand(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-const rnd = (a,b) => a + rand() * (b - a);
-
-// ========================
-// 1. AMBIENT PETALS & FIREWORKS
-// ========================
-const fx = document.getElementById('fx');
-const fctx = fx.getContext('2d');
-let FW = 0, FH = 0;
-function resizeFX(){
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  FW = window.innerWidth; FH = window.innerHeight;
-  fx.width = FW * dpr; fx.height = FH * dpr;
-  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener('resize', resizeFX);
-resizeFX();
-
-const floaters = Array.from({length:75}, () => ({
-  x: Math.random(), y: Math.random(),
-  r: 2 + Math.random() * 3.8,
-  vy: 0.00032 + Math.random() * 0.00068,
-  vx: (Math.random() - 0.5) * 0.00028,
-  idx: Math.floor(Math.random() * 6),
-  petal: Math.random() < 0.48,
-  phase: Math.random() * TAU
-}));
-const sparks = [];
-function burst(cx, cy){
-  const pal = THEMES[currentThemeKey].palette;
-  for (let i = 0; i < 48; i++){
-    const a = (i / 48) * TAU + (Math.random() - 0.5) * 0.18;
-    const s = 2.0 + Math.random() * 4.8;
-    sparks.push({
-      x:cx, y:cy, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
-      life:1, decay:0.014 + Math.random()*0.014,
-      color: pal[Math.floor(Math.random() * pal.length)],
-      size: 2.0 + Math.random() * 3.2
-    });
-  }
-}
-document.addEventListener('pointerdown', e => {
-  if (e.target.closest('.gift-ui')) return;
-  burst(e.clientX, e.clientY);
-});
-
-// ========================
-// 2. HIGH-DENSITY 3D POINT-LINES CAKE
-// ========================
-const cakePts = [], cakeLines = [], surfSamples = [];
-function addCakeStand(yTop){
-  for (let i=0;i<1800;i++){
-    const r = 1.26 * Math.sqrt(rand()), th = rnd(0,TAU);
-    const rim = r > 1.1 ? 0.032 : 0;
-    const p = {x:r*Math.cos(th), y:yTop + rim + rnd(-0.008,0.008), z:r*Math.sin(th), c:'#f5d08a', s:rnd(1.2,2.1), f:0};
-    if (r < 1.1 && rand() < 0.45) p.c = '#8d6447';
-    cakePts.push(p);
-    if (i % 18 === 0) surfSamples.push(p);
-  }
-  for (let i=0;i<900;i++){
-    const t = rand(), th = rnd(0,TAU);
-    const y = yTop - 0.02 - t * 0.42;
-    const rad = 0.16 + 0.40 * Math.pow(t, 2.3);
-    cakePts.push({x:rad*Math.cos(th), y, z:rad*Math.sin(th), c: t > 0.45 ? '#d9a45c' : '#7a5234', s:rnd(1.2,2.0), f:0});
-  }
-}
-function addTier(yBase, rad, h, colA, colB, dripCol, nDrips, nPts){
-  const drops = Array.from({length:nDrips}, () => h * rnd(0.28, 0.74));
-  for (let i=0;i<nPts;i++){
-    const th = rnd(0,TAU), u = rand();
-    const y = yBase + u * h;
-    const sec = (th / TAU) * nDrips;
-    const f = sec - Math.floor(sec);
-    const lobe = Math.pow(Math.max(0, Math.sin(f * Math.PI)), 1.65);
-    const drop = 0.06*h + drops[Math.floor(sec)%nDrips] * lobe;
-    const inDrip = (h - u*h) < drop;
-    const r = rad + (inDrip ? 0.018 : 0) + rnd(-0.005,0.005);
-    const p = {x:r*Math.cos(th), y, z:r*Math.sin(th), c: inDrip ? dripCol : (u > 0.5 ? colB : colA), s:rnd(1.3,2.2), f:0};
-    cakePts.push(p);
-    if (i % 26 === 0) surfSamples.push(p);
-  }
-  for (let i=0;i<nPts*0.3;i++){
-    const r = rad * Math.sqrt(rand()), th = rnd(0,TAU);
-    cakePts.push({x:r*Math.cos(th), y:yBase+h+rnd(-0.004,0.004), z:r*Math.sin(th), c:'#fff6ee', s:rnd(1.2,1.9), f:0});
-  }
-  const pearls = Math.round(rad * 34);
-  for (let k=0;k<pearls;k++){
-    const th = (k/pearls)*TAU;
-    for (let j=0;j<7;j++){
-      cakePts.push({
-        x:(rad+0.025)*Math.cos(th)+rnd(-0.018,0.018),
-        y:yBase+0.02+rnd(-0.016,0.016),
-        z:(rad+0.025)*Math.sin(th)+rnd(-0.018,0.018),
-        c:'#fff9f2', s:2.0, f:0
-      });
-    }
-  }
-}
-function addCandle(cx, yBase, cz, h){
-  for (let i=0;i<260;i++){
-    const t = rand(), th = rnd(0,TAU);
-    const stripe = Math.sin(t*20 + th*2) > 0;
-    cakePts.push({x:cx+0.025*Math.cos(th), y:yBase+t*h, z:cz+0.025*Math.sin(th), c: stripe ? '#f472b6' : '#fff7ed', s:1.6, f:0});
-  }
-  for (let i=0;i<110;i++){
-    const u = Math.pow(rand(), 0.72);
-    const r = 0.036 * Math.sin(Math.PI * Math.pow(u,0.62)) * Math.sqrt(rand());
-    const th = rnd(0,TAU);
-    const c = u < 0.25 ? '#7dd3fc' : (u < 0.7 ? '#fde047' : '#fb923c');
-    cakePts.push({x:cx+r*Math.cos(th), y:yBase+h+0.04+0.18*u, z:cz+r*Math.sin(th), c, s:2.3, f:1, ph:rand()*TAU});
-  }
-}
-
-(function buildCake(){
-  const standY = -0.95;
-  addCakeStand(standY);
-  addTier(standY + 0.02, 0.94, 0.56, '#9f1239', '#ec4899', '#5c2416', 16, 3600);
-  const tY = standY + 0.58;
-  addTier(tY, 0.62, 0.45, '#f9a8d4', '#fff1f2', '#f43f5e', 12, 2600);
-  const topY = tY + 0.45;
-  for (let i=0;i<12;i++){
-    const th = (i/12)*TAU, rx = 0.50*Math.cos(th), rz = 0.50*Math.sin(th);
-    for (let k=0;k<44;k++){
-      const t = k/44, a = t*TAU*3.2;
-      const r = 0.056 * Math.sqrt(1-t*0.8);
-      cakePts.push({x:rx+r*Math.cos(a), y:topY+0.058*t, z:rz+r*Math.sin(a), c: i%2 ? '#fb7185' : '#fef08a', s:1.8, f:0});
-    }
-  }
-  for (let i=0;i<5;i++){
-    const frac = (i/4) - 0.5;
-    const ang = frac * 1.65;
-    addCandle(0.28*Math.sin(ang), topY, 0.18*Math.cos(ang), 0.30 + 0.05*(1-Math.abs(frac)*2));
-  }
-  for (let i=0;i<480;i++){
-    const a = surfSamples[Math.floor(rand()*surfSamples.length)];
-    const b = surfSamples[Math.floor(rand()*surfSamples.length)];
-    if (Math.abs(a.y - b.y) < 0.075 && Math.abs(a.x - b.x) > 0.32){
-      const z = Math.min(a.z, b.z) - rnd(0.2, 0.48);
-      cakeLines.push({a:{x:a.x,y:a.y,z}, b:{x:b.x,y:b.y,z}, c:'rgba(255,220,180,0.22)'});
-    }
-  }
-})();
-
-// ========================
-// 3. HIGH-DENSITY MIXED POINT-LINES BOUQUET
-// (Oriental Lilies, Sunflowers, Roses, Tulips, Baby's Breath)
-// ========================
-const bqPts = [], bqLines = [];
-function addStem(x0,y0,z0, x1,y1,z1){
-  const steps = 38;
-  for (let i=0;i<=steps;i++){
-    const t = i/steps;
-    bqPts.push({
-      x:x0+(x1-x0)*t+Math.sin(t*3)*0.02,
-      y:y0+(y1-y0)*t,
-      z:z0+(z1-z0)*t,
-      role:'stem', s:1.9
-    });
-  }
-}
-function addLily(cx, cy, cz, scale, tilt){
-  for (let p=0;p<6;p++){
-    const ang = (p/6)*TAU + tilt;
-    const ca = Math.cos(ang), sa = Math.sin(ang);
-    for (let u=0;u<190;u++){
-      const t = u/190;
-      const len = scale * t;
-      const w = scale * 0.30 * Math.sin(Math.PI * Math.pow(t, 0.72));
-      const v = rnd(-1, 1) * w;
-      const cup = -scale * 0.24 * t * t;
-      const px = cx + ca*len - sa*v;
-      const py = cy + sa*len + ca*v;
-      const pz = cz + cup;
-      bqPts.push({x:px, y:py, z:pz, role:'lily', t, s:rnd(1.3,2.2)});
-      if (u % 14 === 0 && t > 0.16 && t < 0.88){
-        bqLines.push({a:{x:cx+ca*len-sa*w, y:cy+sa*len+ca*w, z:pz}, b:{x:cx+ca*len+sa*w, y:cy+sa*len-ca*w, z:pz}, role:'lily'});
-      }
-    }
-    const stLen = scale * 0.58;
-    for (let k=0;k<10;k++){
-      const t = k/10;
-      bqPts.push({x:cx+ca*stLen*t, y:cy+sa*stLen*t, z:cz+0.13*t, role:'stamen', s:k===9?3.2:1.5});
-    }
-  }
-}
-function addSunflower(cx, cy, cz, scale){
-  for (let i=0;i<320;i++){
-    const r = scale * 0.34 * Math.sqrt(i/320);
-    const th = i * 2.39996;
-    bqPts.push({x:cx+r*Math.cos(th), y:cy+r*Math.sin(th), z:cz+0.04, role:'sunCenter', s:2.0});
-  }
-  const petals = 18;
-  for (let p=0;p<petals;p++){
-    const ang = (p/petals)*TAU;
-    const ca = Math.cos(ang), sa = Math.sin(ang);
-    for (let u=0;u<48;u++){
-      const t = u/48;
-      const rad = scale * (0.32 + 0.66*t);
-      const w = scale * 0.14 * Math.sin(Math.PI * t);
-      const v = rnd(-1,1)*w;
-      bqPts.push({x:cx+ca*rad-sa*v, y:cy+sa*rad+ca*v, z:cz-0.06*t, role:'sunPetal', t, s:rnd(1.4,2.2)});
-    }
-  }
-}
-function addRose(cx, cy, cz, scale){
-  for (let i=0;i<460;i++){
-    const t = i/460;
-    const th = t * TAU * 7.0;
-    const r = scale * 0.70 * Math.pow(t, 0.85);
-    bqPts.push({
-      x:cx + r*Math.cos(th),
-      y:cy + r*Math.sin(th) + scale*0.08*(1-t),
-      z:cz + 0.15*(1-t),
-      role:'rose', t, s:rnd(1.4,2.4)
-    });
-    if (i % 12 === 0 && i > 20){
-      const prev = bqPts[bqPts.length-10];
-      if (prev) bqLines.push({a:bqPts[bqPts.length-1], b:prev, role:'rose'});
-    }
-  }
-}
-function addTulip(cx, cy, cz, scale){
-  for (let p=0;p<5;p++){
-    const off = (p-2)*0.22;
-    for (let i=0;i<90;i++){
-      const t = i/90;
-      const w = scale*0.26*Math.sin(Math.PI*Math.pow(t,0.7));
-      const x = cx + off*scale*t + rnd(-w,w);
-      const y = cy + scale*(t - 0.35);
-      const z = cz + Math.cos(p)*0.08*t;
-      bqPts.push({x, y, z, role:'tulip', t, s:rnd(1.4,2.2)});
-    }
-  }
-}
-function addBabysBreath(cx, cy, cz){
-  for (let i=0;i<18;i++){
-    const ox = rnd(-0.30,0.30), oy = rnd(-0.24,0.26), oz = rnd(-0.14,0.14);
-    for (let j=0;j<8;j++){
-      bqPts.push({x:cx+ox+rnd(-0.025,0.025), y:cy+oy+rnd(-0.025,0.025), z:cz+oz+rnd(-0.025,0.025), role:'breath', s:2.2});
-    }
-  }
-}
-
-(function buildBouquet(){
-  const bx = 0, by = -1.05, bz = 0;
-  const flowers = [
-    {type:'lily', x:-0.56, y:0.36, z:0.12, s:0.48, t:0.2},
-    {type:'lily', x:0.54,  y:0.29, z:0.08, s:0.46, t:-0.3},
-    {type:'sun',  x:0.02,  y:0.56, z:0.02, s:0.46},
-    {type:'rose', x:-0.26, y:0.02, z:0.26, s:0.31},
-    {type:'rose', x:0.26,  y:-0.02,z:0.24, s:0.29},
-    {type:'tulip',x:-0.78, y:-0.08,z:-0.08,s:0.37},
-    {type:'tulip',x:0.78,  y:-0.06,z:-0.10,s:0.37},
-  ];
-  flowers.forEach(fl => {
-    addStem(bx, by, bz, fl.x, fl.y, fl.z);
-    if (fl.type === 'lily') addLily(fl.x, fl.y, fl.z, fl.s, fl.t);
-    if (fl.type === 'sun')  addSunflower(fl.x, fl.y, fl.z, fl.s);
-    if (fl.type === 'rose') addRose(fl.x, fl.y, fl.z, fl.s);
-    if (fl.type === 'tulip')addTulip(fl.x, fl.y, fl.z, fl.s);
-  });
-  addBabysBreath(-0.42, 0.56, -0.05);
-  addBabysBreath(0.42, 0.54, -0.05);
-  addBabysBreath(0.0, 0.16, 0.25);
-
-  for (let i=0;i<480;i++){
-    const t = rand(), th = rnd(-1.12, 1.12);
-    const rad = 0.08 + 0.37 * t;
-    bqPts.push({x:rad*Math.sin(th), y:by + 0.52*t - 0.12, z:0.14*Math.cos(th), role:'wrap', s:1.6});
-  }
-})();
-
-// ========================
-// 4. RENDER LOOP
-// ========================
-const cakeCv = document.getElementById('cakeCanvas');
-const cctx = cakeCv.getContext('2d');
-const bqCv = document.getElementById('bouquetCanvas');
-const bctx = bqCv.getContext('2d');
-
-function fitCanvas(cv, ctx){
-  const rect = cv.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  cv.width = Math.max(1, Math.round(rect.width * dpr));
-  cv.height = Math.max(1, Math.round(rect.height * dpr));
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return {w:rect.width, h:rect.height};
-}
-
-let t = 0, autoTimer = 0, cakeRot = 0, bqRot = 0, targetRot = 0;
-window.addEventListener('pointermove', e => {
-  targetRot = ((e.clientX / (window.innerWidth || 1)) - 0.5) * 0.65;
-});
-
-function proj(p, rot, w, h, scaleK, yOff){
-  const c = Math.cos(rot), s = Math.sin(rot);
-  const rx = p.x * c - p.z * s;
-  const rz = p.x * s + p.z * c;
-  const sc = Math.min(w, h) * scaleK / (3.1 - rz);
-  return {x: w*0.5 + rx*sc, y: h*0.54 - (p.y + yOff)*sc, sc};
-}
-
-function render(){
-  t += 0.025;
-  cakeRot += (Math.sin(t*0.4)*0.32 + targetRot - cakeRot)*0.05;
-  bqRot   += (Math.sin(t*0.32)*0.28 + targetRot*0.8 - bqRot)*0.05;
-  const th = THEMES[currentThemeKey];
-
-  // FX layer
-  fctx.clearRect(0, 0, FW, FH);
-  for (const f of floaters){
-    f.y -= f.vy; f.x += f.vx;
-    if (f.y < -0.05){ f.y = 1.05; f.x = Math.random(); }
-    fctx.fillStyle = th.palette[f.idx % th.palette.length];
-    fctx.globalAlpha = 0.38 + 0.32*Math.sin(t*2 + f.phase);
-    fctx.save();
-    fctx.translate(f.x*FW, f.y*FH);
-    fctx.rotate(t*0.6 + f.phase);
-    fctx.beginPath();
-    if (f.petal) fctx.ellipse(0,0,f.r*1.35,f.r*0.68,0,0,TAU);
-    else fctx.arc(0,0,f.r*0.7,0,TAU);
-    fctx.fill();
-    fctx.restore();
-  }
-  fctx.globalAlpha = 1;
-
-  autoTimer += 0.016;
-  if (autoTimer > 2.0){
-    autoTimer = 0;
-    burst(FW*(0.16+Math.random()*0.68), FH*(0.14+Math.random()*0.44));
-  }
-  for (let i=sparks.length-1; i>=0; i--){
-    const sp = sparks[i];
-    sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.08; sp.vx *= 0.985; sp.life -= sp.decay;
-    if (sp.life <= 0){ sparks.splice(i,1); continue; }
-    fctx.globalAlpha = sp.life;
-    fctx.fillStyle = sp.color;
-    fctx.beginPath();
-    fctx.arc(sp.x, sp.y, sp.size*sp.life, 0, TAU);
-    fctx.fill();
-  }
-  fctx.globalAlpha = 1;
-
-  // Cake scene
-  const cs = fitCanvas(cakeCv, cctx);
-  cctx.clearRect(0,0,cs.w,cs.h);
-  cctx.save();
-  cctx.textAlign = 'center';
-  cctx.font = `800 ${Math.round(Math.min(cs.w,cs.h)*0.095)}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
-  cctx.fillStyle = '#fff6ee';
-  cctx.shadowColor = th.palette[0];
-  cctx.shadowBlur = 22;
-  cctx.fillText(recipientName.toUpperCase(), cs.w*0.5, cs.h*0.14 + Math.sin(t*1.6)*4);
-  cctx.font = `700 ${Math.round(Math.min(cs.w,cs.h)*0.04)}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
-  cctx.shadowBlur = 12;
-  cctx.fillStyle = 'rgba(255,220,175,0.92)';
-  cctx.fillText('HAPPY NEW YEAR 2027', cs.w*0.5, cs.h*0.205);
-  cctx.restore();
-
-  cctx.lineWidth = 0.75;
-  for (const l of cakeLines){
-    const a = proj(l.a, cakeRot, cs.w, cs.h, 1.08, -0.05);
-    const b = proj(l.b, cakeRot, cs.w, cs.h, 1.08, -0.05);
-    cctx.strokeStyle = l.c;
-    cctx.beginPath(); cctx.moveTo(a.x,a.y); cctx.lineTo(b.x,b.y); cctx.stroke();
-  }
-  for (const p of cakePts){
-    let y = p.y, x = p.x;
-    if (p.f === 1){
-      x += Math.sin(t*9 + p.ph)*0.012;
-      y += Math.cos(t*11 + p.ph)*0.016;
-    }
-    const pr = proj({x,y,z:p.z}, cakeRot, cs.w, cs.h, 1.08, -0.05);
-    cctx.fillStyle = p.c;
-    cctx.beginPath();
-    cctx.arc(pr.x, pr.y, p.s * (pr.sc / 175), 0, TAU);
-    cctx.fill();
-  }
-
-  // Bouquet scene
-  const bs = fitCanvas(bqCv, bctx);
-  bctx.clearRect(0,0,bs.w,bs.h);
-  bctx.lineWidth = 0.85;
-  for (const l of bqLines){
-    const a = proj(l.a, bqRot, bs.w, bs.h, 1.16, 0.12);
-    const b = proj(l.b, bqRot, bs.w, bs.h, 1.16, 0.12);
-    bctx.strokeStyle = l.role === 'lily' ? th.lily[1] : th.rose[1];
-    bctx.globalAlpha = 0.34;
-    bctx.beginPath(); bctx.moveTo(a.x,a.y); bctx.lineTo(b.x,b.y); bctx.stroke();
-  }
-  bctx.globalAlpha = 1;
-  for (const p of bqPts){
-    const pr = proj(p, bqRot, bs.w, bs.h, 1.16, 0.12);
-    let col = '#22c55e';
-    if (p.role === 'lily') col = p.t > 0.72 ? th.lily[2] : (p.t > 0.3 ? th.lily[1] : th.lily[0]);
-    else if (p.role === 'stamen') col = '#facc15';
-    else if (p.role === 'sunCenter') col = th.sunflower[2];
-    else if (p.role === 'sunPetal') col = p.t > 0.5 ? th.sunflower[0] : th.sunflower[1];
-    else if (p.role === 'rose') col = p.t > 0.65 ? th.rose[2] : (p.t > 0.3 ? th.rose[1] : th.rose[0]);
-    else if (p.role === 'tulip') col = p.t > 0.6 ? th.tulip[2] : (p.t > 0.3 ? th.tulip[1] : th.tulip[0]);
-    else if (p.role === 'breath') col = th.breath[0];
-    else if (p.role === 'wrap') col = 'rgba(255,244,230,0.45)';
-    bctx.fillStyle = col;
-    bctx.beginPath();
-    bctx.arc(pr.x, pr.y, p.s * (pr.sc / 180), 0, TAU);
-    bctx.fill();
-  }
-
-  requestAnimationFrame(render);
-}
-render();
-
-// ========================
-// 5. UI, PERSONALIZATION & MUSIC
-// ========================
-const toggleBtn = document.getElementById('toggleBtn');
-const giftPanel = document.getElementById('giftPanel');
-const nameInput = document.getElementById('nameInput');
-const msgInput = document.getElementById('msgInput');
-const swatchesEl = document.getElementById('swatches');
-const copyBtn = document.getElementById('copyBtn');
-const musicBtn = document.getElementById('musicBtn');
-const bgMusic = document.getElementById('bgMusic');
-const letterTo = document.getElementById('letterTo');
-const letterBody = document.getElementById('letterBody');
-
-function syncLetter(){
-  letterTo.textContent = `Dear ${recipientName === "YOU" ? "You" : recipientName},`;
-  letterBody.textContent = customMessage;
-}
-function syncURL(){
-  const url = new URL(window.location.href);
-  if (recipientName === "YOU") url.searchParams.delete('to');
-  else url.searchParams.set('to', recipientName);
-  if (!customMessage || customMessage === DEFAULT_MSG) url.searchParams.delete('msg');
-  else url.searchParams.set('msg', customMessage);
-  url.searchParams.set('theme', currentThemeKey);
-  window.history.replaceState({}, '', url);
-}
-function applyTheme(key){
-  currentThemeKey = THEMES[key] ? key : 'pastel';
-  document.querySelectorAll('.swatch').forEach(el => {
-    el.classList.toggle('active', el.dataset.key === currentThemeKey);
-  });
-  syncURL();
-}
-
-Object.entries(THEMES).forEach(([key, th]) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'swatch';
-  b.title = th.label;
-  b.dataset.key = key;
-  b.style.background = th.swatch;
-  b.addEventListener('click', () => {
-    applyTheme(key);
-    burst(FW*0.5, FH*0.35);
-  });
-  swatchesEl.appendChild(b);
-});
-
-nameInput.value = recipientName === "YOU" ? "" : recipientName;
-msgInput.value = customMessage;
-syncLetter();
-applyTheme(currentThemeKey);
-
-toggleBtn.addEventListener('click', () => giftPanel.classList.toggle('open'));
-
-nameInput.addEventListener('input', () => {
-  recipientName = (nameInput.value.trim() || "YOU").slice(0, 16);
-  syncLetter(); syncURL();
-});
-msgInput.addEventListener('input', () => {
-  customMessage = (msgInput.value.trim() || DEFAULT_MSG).slice(0, 240);
-  syncLetter(); syncURL();
-});
-copyBtn.addEventListener('click', async () => {
-  await navigator.clipboard.writeText(window.location.href);
-  copyBtn.textContent = "Copied!";
-  setTimeout(() => copyBtn.textContent = "Copy Gift Link", 1500);
-});
-musicBtn.addEventListener('click', async () => {
-  if (bgMusic.paused){
-    try {
-      await bgMusic.play();
-      musicBtn.textContent = "♪ Music: ON";
-    } catch {
-      musicBtn.textContent = "♪ Tap to Retry";
-    }
-  } else {
-    bgMusic.pause();
-    musicBtn.textContent = "♪ Music: OFF";
-  }
-});
-</script>
+  <script src="cake.js"></script>
+  <script src="flowers.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
