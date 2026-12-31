@@ -240,7 +240,7 @@
 
   function applyFlower(key) {
     currentFlower = FLOWER_LABELS[key] ? key : 'lily';
-    flowerTitle.textContent = FLOWER_LABELS[currentFlower];
+    // flowerTitle.textContent = FLOWER_LABELS[currentFlower];
     document.querySelectorAll('.chip').forEach((el) => {
       el.classList.toggle('active', el.dataset.flower === currentFlower);
     });
