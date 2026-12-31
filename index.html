@@ -6,8 +6,8 @@
 <title>Happy New Year 2027 — 3D Gift</title>
 <style>
   :root{
-    --bg:linear-gradient(135deg,#7dd3fc 0%,#c4b5fd 38%,#f9a8d4 72%,#fde68a 100%);
-    --ink:#1e1b4b;
+    --bg:#000000;
+    --ink:#fff6ee;
     --coffee:#4a2f1f;
     --coffee-soft:#7a533c;
     --paper:#fffaf2;
@@ -19,19 +19,11 @@
     min-height:100vh;
     overflow-x:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-    background:var(--bg);
-    background-size:200% 200%;
-    animation:aurora 14s ease infinite;
-    transition:background 0.6s ease;
+    background:radial-gradient(ellipse at 50% 25%, #0c0a14 0%, #000000 72%);
     color:var(--ink);
   }
-  @keyframes aurora{
-    0%{background-position:0% 50%}
-    50%{background-position:100% 50%}
-    100%{background-position:0% 50%}
-  }
 
-  /* Ambient overlay canvas for floating petals & fireworks */
+  /* Ambient overlay canvas for glowing petals & fireworks */
   #fx{
     position:fixed;inset:0;width:100%;height:100%;
     pointer-events:none;z-index:1;
@@ -46,21 +38,21 @@
     padding:72px 16px 64px;
   }
   .scene-canvas{
-    width:min(94vw,680px);
-    height:min(68vh,560px);
+    width:min(96vw,760px);
+    height:min(72vh,620px);
     display:block;
     cursor:pointer;
     touch-action:pan-y;
   }
   .section-tag{
-    font-size:11px;font-weight:700;letter-spacing:0.22em;
-    text-transform:uppercase;color:rgba(30,27,75,0.62);
+    font-size:11px;font-weight:700;letter-spacing:0.24em;
+    text-transform:uppercase;color:rgba(255,235,215,0.68);
     margin-bottom:4px;text-align:center;
   }
   .scroll-cue{
     position:absolute;bottom:22px;left:50%;transform:translateX(-50%);
-    font-size:11px;font-weight:700;letter-spacing:0.14em;
-    text-transform:uppercase;color:rgba(30,27,75,0.58);
+    font-size:11px;font-weight:600;letter-spacing:0.16em;
+    text-transform:uppercase;color:rgba(255,235,215,0.52);
     animation:bob 2s ease-in-out infinite;
     user-select:none;
   }
@@ -69,62 +61,60 @@
     50%{transform:translate(-50%,6px)}
   }
 
-  /* Floating Top Controls */
+  /* Minimal Dark Glass Top Controls */
   .gift-ui{
     position:fixed;top:16px;right:16px;z-index:20;
     display:flex;flex-direction:column;align-items:flex-end;gap:8px;
   }
   .top-row{display:flex;gap:8px;align-items:center}
   .glass-btn{
-    background:rgba(255,255,255,0.48);
-    border:1px solid rgba(255,255,255,0.82);
-    color:var(--ink);
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,220,175,0.28);
+    color:rgba(255,244,230,0.92);
     padding:8px 14px;border-radius:999px;
     font-size:12px;font-weight:600;letter-spacing:0.03em;cursor:pointer;
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    box-shadow:0 4px 16px rgba(30,27,75,0.12);
     transition:all .2s ease;
   }
-  .glass-btn:hover{background:rgba(255,255,255,0.75);transform:translateY(-1px)}
+  .glass-btn:hover{background:rgba(255,215,160,0.16);border-color:rgba(255,215,160,0.55)}
 
   .gift-panel{
-    display:none;flex-direction:column;gap:9px;
-    background:rgba(255,255,255,0.62);
-    border:1px solid rgba(255,255,255,0.88);
-    padding:14px;border-radius:16px;width:252px;
+    display:none;flex-direction:column;gap:10px;
+    background:rgba(12,10,16,0.84);
+    border:1px solid rgba(255,220,175,0.25);
+    padding:14px;border-radius:16px;width:248px;
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    box-shadow:0 12px 32px rgba(30,27,75,0.18);
+    box-shadow:0 14px 36px rgba(0,0,0,0.75);
   }
   .gift-panel.open{display:flex}
   .gift-panel label{
-    font-size:10px;font-weight:700;color:var(--ink);
-    letter-spacing:0.07em;text-transform:uppercase;opacity:0.8;
+    font-size:10px;font-weight:700;color:rgba(255,230,200,0.72);
+    letter-spacing:0.08em;text-transform:uppercase;
   }
   .gift-panel input,.gift-panel textarea{
-    background:rgba(255,255,255,0.86);
-    border:1px solid rgba(139,92,246,0.32);
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,220,175,0.28);
     border-radius:10px;padding:8px 10px;
-    color:var(--ink);font-size:13px;font-weight:600;
+    color:#fff;font-size:13px;font-weight:500;
     font-family:inherit;outline:none;width:100%;resize:none;
   }
-  .gift-panel input:focus,.gift-panel textarea:focus{border-color:#ec4899;background:#fff}
+  .gift-panel input:focus,.gift-panel textarea:focus{border-color:#f472b6;background:rgba(255,255,255,0.12)}
 
-  .swatches{display:flex;gap:7px;align-items:center}
+  .swatches{display:flex;gap:8px;align-items:center}
   .swatch{
     width:26px;height:26px;border-radius:50%;cursor:pointer;
-    border:2px solid rgba(255,255,255,0.92);
-    box-shadow:0 2px 8px rgba(0,0,0,0.16);
-    transition:transform .15s ease;
+    border:2px solid rgba(255,255,255,0.35);
+    box-shadow:0 2px 10px rgba(0,0,0,0.5);
+    transition:transform .15s ease, border-color .15s ease;
   }
-  .swatch:hover,.swatch.active{transform:scale(1.18);border-color:var(--ink)}
+  .swatch:hover,.swatch.active{transform:scale(1.18);border-color:#fff}
 
-  .btn-row{display:flex;gap:6px;margin-top:2px}
   .share-btn{
-    flex:1;border:none;border-radius:10px;padding:9px 10px;
-    background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);
-    color:#fff;font-weight:700;font-size:12px;cursor:pointer;
+    width:100%;border:none;border-radius:10px;padding:9px 12px;
+    background:linear-gradient(135deg,#ec4899,#fbbf24);
+    color:#14080c;font-weight:700;font-size:12px;cursor:pointer;
+    transition:opacity .2s ease;margin-top:2px;
   }
-  .share-btn.wa{background:linear-gradient(135deg,#10b981,#059669)}
   .share-btn:hover{opacity:0.9}
 
   /* Coffee-Style Letter Card */
@@ -138,15 +128,14 @@
     color:var(--coffee);
     border-radius:18px;
     padding:42px 34px 36px;
-    box-shadow:0 20px 55px rgba(74,47,31,0.18), 0 0 0 1px rgba(122,83,60,0.14);
+    box-shadow:0 24px 65px rgba(0,0,0,0.68), 0 0 0 1px rgba(255,230,195,0.18);
     font-family:Georgia,"Times New Roman",serif;
-    line-height:1.8;
+    line-height:1.82;
     overflow:hidden;
   }
-  /* Subtle coffee-ring & warm stationery accent */
   .letter-card::before{
     content:"";position:absolute;top:-28px;right:-26px;
-    width:110px;height:110px;border-radius:50%;
+    width:112px;height:112px;border-radius:50%;
     border:7px solid rgba(122,83,60,0.09);
     pointer-events:none;
   }
@@ -179,9 +168,8 @@
   .watermark{
     position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
     z-index:15;pointer-events:none;user-select:none;
-    font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:lowercase;
-    color:rgba(30,27,75,0.58);
-    text-shadow:0 1px 6px rgba(255,255,255,0.65);
+    font-size:12px;font-weight:500;letter-spacing:0.24em;text-transform:lowercase;
+    color:rgba(255,235,215,0.34);
   }
 </style>
 </head>
@@ -208,10 +196,7 @@
     <label>Bouquet Colors</label>
     <div class="swatches" id="swatches"></div>
 
-    <div class="btn-row">
-      <button class="share-btn" id="copyBtn" type="button">Copy Link</button>
-      <button class="share-btn wa" id="waBtn" type="button">WhatsApp</button>
-    </div>
+    <button class="share-btn" id="copyBtn" type="button">Copy Gift Link</button>
   </div>
 </div>
 
@@ -244,10 +229,9 @@
 <script>
 const THEMES = {
   pastel: {
-    label:'Pastel Aurora',
-    bg:'linear-gradient(135deg,#7dd3fc 0%,#c4b5fd 38%,#f9a8d4 72%,#fde68a 100%)',
+    label:'Pastel Glow',
     swatch:'linear-gradient(135deg,#7dd3fc,#f9a8d4,#fde68a)',
-    palette:['#ff3e9d','#ff9f1c','#ffe600','#00f5d4','#3b82f6','#a855f7','#ffffff'],
+    palette:['#ff4da6','#ff9f1c','#ffe600','#00f5d4','#60a5fa','#c084fc','#ffffff'],
     lily:['#d946ef','#f472b6','#fdf2f8'],
     sunflower:['#facc15','#f97316','#5c2d16'],
     rose:['#fb7185','#e11d48','#ffe4e6'],
@@ -256,10 +240,9 @@ const THEMES = {
   },
   rose: {
     label:'Rose & Lily',
-    bg:'linear-gradient(135deg,#ffe4e6 0%,#fda4af 45%,#f472b6 80%,#fef08a 100%)',
     swatch:'linear-gradient(135deg,#fb7185,#f43f5e,#fecdd3)',
-    palette:['#e11d48','#fb7185','#f472b6','#fda4af','#fde047','#ffffff'],
-    lily:['#be185d','#f472b6','#fff1f2'],
+    palette:['#ff4d79','#fb7185','#f472b6','#fda4af','#fde047','#ffffff'],
+    lily:['#e11d48','#f472b6','#fff1f2'],
     sunflower:['#fde047','#fb923c','#7c2d12'],
     rose:['#e11d48','#fb7185','#fecdd3'],
     tulip:['#f43f5e','#fda4af','#ffffff'],
@@ -267,34 +250,31 @@ const THEMES = {
   },
   lavender: {
     label:'Lavender Dream',
-    bg:'linear-gradient(135deg,#e0e7ff 0%,#c4b5fd 42%,#f5d0fe 78%,#a5f3fc 100%)',
     swatch:'linear-gradient(135deg,#8b5cf6,#d946ef,#a5f3fc)',
-    palette:['#7c3aed','#a855f7','#e879f9','#38bdf8','#f0abfc','#ffffff'],
-    lily:['#9333ea','#e879f9','#faf5ff'],
+    palette:['#a78bfa','#c084fc','#e879f9','#38bdf8','#f0abfc','#ffffff'],
+    lily:['#a855f7','#e879f9','#faf5ff'],
     sunflower:['#fde047','#f59e0b','#581c87'],
-    rose:['#a855f7','#d8b4fe','#ffffff'],
-    tulip:['#6366f1','#a5b4fc','#f5f3ff'],
+    rose:['#c084fc','#e9d5ff','#ffffff'],
+    tulip:['#818cf8','#c7d2fe','#f5f3ff'],
     breath:['#ffffff','#e9d5ff']
   },
   ocean: {
     label:'Ocean Mint',
-    bg:'linear-gradient(135deg,#a7f3d0 0%,#67e8f9 45%,#93c5fd 82%,#fef9c3 100%)',
     swatch:'linear-gradient(135deg,#10b981,#06b6d4,#3b82f6)',
-    palette:['#0ea5e9','#06b6d4','#10b981','#34d399','#fde047','#ffffff'],
-    lily:['#0284c7','#38bdf8','#f0f9ff'],
-    sunflower:['#fde047','#14b8a6','#1e3a8a'],
+    palette:['#38bdf8','#22d3ee','#34d399','#6ee7b7','#fde047','#ffffff'],
+    lily:['#0ea5e9','#38bdf8','#f0f9ff'],
+    sunflower:['#fde047','#2dd4bf','#1e3a8a'],
     rose:['#06b6d4','#67e8f9','#ecfeff'],
     tulip:['#10b981','#6ee7b7','#ffffff'],
     breath:['#ffffff','#bae6fd']
   },
   sunset: {
     label:'Sunset Gold',
-    bg:'linear-gradient(135deg,#fef08a 0%,#fdba74 42%,#fb7185 82%,#f472b6 100%)',
     swatch:'linear-gradient(135deg,#f59e0b,#f97316,#f43f5e)',
-    palette:['#f97316','#fbbf24','#ef4444','#ec4899','#fde047','#ffffff'],
-    lily:['#ea580c','#fb923c','#fff7ed'],
+    palette:['#fb923c','#fbbf24','#f87171','#f472b6','#fde047','#ffffff'],
+    lily:['#f97316','#fdba74','#fff7ed'],
     sunflower:['#facc15','#ea580c','#451a03'],
-    rose:['#e11d48','#fb7185','#fef3c7'],
+    rose:['#f43f5e','#fb7185','#fef3c7'],
     tulip:['#f59e0b','#fcd34d','#ffffff'],
     breath:['#fef9c3','#fed7aa']
   }
@@ -327,26 +307,26 @@ function resizeFX(){
 window.addEventListener('resize', resizeFX);
 resizeFX();
 
-const floaters = Array.from({length:70}, () => ({
+const floaters = Array.from({length:75}, () => ({
   x: Math.random(), y: Math.random(),
-  r: 3 + Math.random() * 4.5,
-  vy: 0.00035 + Math.random() * 0.0007,
-  vx: (Math.random() - 0.5) * 0.0003,
+  r: 2 + Math.random() * 3.8,
+  vy: 0.00032 + Math.random() * 0.00068,
+  vx: (Math.random() - 0.5) * 0.00028,
   idx: Math.floor(Math.random() * 6),
-  petal: Math.random() < 0.5,
+  petal: Math.random() < 0.48,
   phase: Math.random() * TAU
 }));
 const sparks = [];
 function burst(cx, cy){
   const pal = THEMES[currentThemeKey].palette;
-  for (let i = 0; i < 42; i++){
-    const a = (i / 42) * TAU + (Math.random() - 0.5) * 0.2;
-    const s = 2.0 + Math.random() * 4.6;
+  for (let i = 0; i < 48; i++){
+    const a = (i / 48) * TAU + (Math.random() - 0.5) * 0.18;
+    const s = 2.0 + Math.random() * 4.8;
     sparks.push({
       x:cx, y:cy, vx:Math.cos(a)*s, vy:Math.sin(a)*s,
-      life:1, decay:0.015 + Math.random()*0.014,
+      life:1, decay:0.014 + Math.random()*0.014,
       color: pal[Math.floor(Math.random() * pal.length)],
-      size: 2.2 + Math.random() * 3.0
+      size: 2.0 + Math.random() * 3.2
     });
   }
 }
@@ -356,186 +336,175 @@ document.addEventListener('pointerdown', e => {
 });
 
 // ========================
-// 2. 3D POINT-LINES CAKE
+// 2. HIGH-DENSITY 3D POINT-LINES CAKE
 // ========================
-const cakePts = [], cakeLines = [];
-const surfSamples = [];
+const cakePts = [], cakeLines = [], surfSamples = [];
 function addCakeStand(yTop){
-  for (let i=0;i<1400;i++){
+  for (let i=0;i<1800;i++){
     const r = 1.26 * Math.sqrt(rand()), th = rnd(0,TAU);
-    const rim = r > 1.1 ? 0.03 : 0;
-    const p = {x:r*Math.cos(th), y:yTop + rim + rnd(-0.008,0.008), z:r*Math.sin(th), c:'#f5d08a', s:rnd(1.3,2.3), f:0};
-    if (r < 1.1 && rand() < 0.5) p.c = '#8d6447';
+    const rim = r > 1.1 ? 0.032 : 0;
+    const p = {x:r*Math.cos(th), y:yTop + rim + rnd(-0.008,0.008), z:r*Math.sin(th), c:'#f5d08a', s:rnd(1.2,2.1), f:0};
+    if (r < 1.1 && rand() < 0.45) p.c = '#8d6447';
     cakePts.push(p);
-    if (i % 16 === 0) surfSamples.push(p);
+    if (i % 18 === 0) surfSamples.push(p);
   }
-  for (let i=0;i<700;i++){
+  for (let i=0;i<900;i++){
     const t = rand(), th = rnd(0,TAU);
     const y = yTop - 0.02 - t * 0.42;
     const rad = 0.16 + 0.40 * Math.pow(t, 2.3);
-    cakePts.push({x:rad*Math.cos(th), y, z:rad*Math.sin(th), c: t > 0.5 ? '#c69253' : '#7a5234', s:rnd(1.3,2.1), f:0});
+    cakePts.push({x:rad*Math.cos(th), y, z:rad*Math.sin(th), c: t > 0.45 ? '#d9a45c' : '#7a5234', s:rnd(1.2,2.0), f:0});
   }
 }
 function addTier(yBase, rad, h, colA, colB, dripCol, nDrips, nPts){
-  const drops = Array.from({length:nDrips}, () => h * rnd(0.28, 0.72));
+  const drops = Array.from({length:nDrips}, () => h * rnd(0.28, 0.74));
   for (let i=0;i<nPts;i++){
     const th = rnd(0,TAU), u = rand();
     const y = yBase + u * h;
-    const sec = ((th / TAU) * nDrips);
+    const sec = (th / TAU) * nDrips;
     const f = sec - Math.floor(sec);
-    const lobe = Math.pow(Math.max(0, Math.sin(f * Math.PI)), 1.6);
+    const lobe = Math.pow(Math.max(0, Math.sin(f * Math.PI)), 1.65);
     const drop = 0.06*h + drops[Math.floor(sec)%nDrips] * lobe;
     const inDrip = (h - u*h) < drop;
     const r = rad + (inDrip ? 0.018 : 0) + rnd(-0.005,0.005);
-    const p = {x:r*Math.cos(th), y, z:r*Math.sin(th), c: inDrip ? dripCol : (u > 0.5 ? colB : colA), s:rnd(1.4,2.4), f:0};
+    const p = {x:r*Math.cos(th), y, z:r*Math.sin(th), c: inDrip ? dripCol : (u > 0.5 ? colB : colA), s:rnd(1.3,2.2), f:0};
     cakePts.push(p);
-    if (i % 24 === 0) surfSamples.push(p);
+    if (i % 26 === 0) surfSamples.push(p);
   }
-  // top surface
-  for (let i=0;i<nPts*0.28;i++){
+  for (let i=0;i<nPts*0.3;i++){
     const r = rad * Math.sqrt(rand()), th = rnd(0,TAU);
-    cakePts.push({x:r*Math.cos(th), y:yBase+h+rnd(-0.004,0.004), z:r*Math.sin(th), c:'#fff6ee', s:rnd(1.3,2.1), f:0});
+    cakePts.push({x:r*Math.cos(th), y:yBase+h+rnd(-0.004,0.004), z:r*Math.sin(th), c:'#fff6ee', s:rnd(1.2,1.9), f:0});
   }
-  // pearl border
-  const pearls = Math.round(rad * 32);
+  const pearls = Math.round(rad * 34);
   for (let k=0;k<pearls;k++){
     const th = (k/pearls)*TAU;
-    for (let j=0;j<6;j++){
+    for (let j=0;j<7;j++){
       cakePts.push({
-        x:(rad+0.025)*Math.cos(th)+rnd(-0.02,0.02),
-        y:yBase+0.02+rnd(-0.018,0.018),
-        z:(rad+0.025)*Math.sin(th)+rnd(-0.02,0.02),
-        c:'#fff9f2', s:2.2, f:0
+        x:(rad+0.025)*Math.cos(th)+rnd(-0.018,0.018),
+        y:yBase+0.02+rnd(-0.016,0.016),
+        z:(rad+0.025)*Math.sin(th)+rnd(-0.018,0.018),
+        c:'#fff9f2', s:2.0, f:0
       });
     }
   }
 }
 function addCandle(cx, yBase, cz, h){
-  for (let i=0;i<220;i++){
+  for (let i=0;i<260;i++){
     const t = rand(), th = rnd(0,TAU);
     const stripe = Math.sin(t*20 + th*2) > 0;
-    cakePts.push({x:cx+0.025*Math.cos(th), y:yBase+t*h, z:cz+0.025*Math.sin(th), c: stripe ? '#f472b6' : '#fff7ed', s:1.8, f:0});
+    cakePts.push({x:cx+0.025*Math.cos(th), y:yBase+t*h, z:cz+0.025*Math.sin(th), c: stripe ? '#f472b6' : '#fff7ed', s:1.6, f:0});
   }
-  // flickering flame (f: 1)
-  for (let i=0;i<90;i++){
-    const u = Math.pow(rand(), 0.7);
-    const r = 0.036 * Math.sin(Math.PI * Math.pow(u,0.6)) * Math.sqrt(rand());
+  for (let i=0;i<110;i++){
+    const u = Math.pow(rand(), 0.72);
+    const r = 0.036 * Math.sin(Math.PI * Math.pow(u,0.62)) * Math.sqrt(rand());
     const th = rnd(0,TAU);
-    const c = u < 0.25 ? '#bae6fd' : (u < 0.7 ? '#fde047' : '#fb923c');
-    cakePts.push({x:cx+r*Math.cos(th), y:yBase+h+0.04+0.18*u, z:cz+r*Math.sin(th), c, s:2.4, f:1, ph:rand()*TAU});
+    const c = u < 0.25 ? '#7dd3fc' : (u < 0.7 ? '#fde047' : '#fb923c');
+    cakePts.push({x:cx+r*Math.cos(th), y:yBase+h+0.04+0.18*u, z:cz+r*Math.sin(th), c, s:2.3, f:1, ph:rand()*TAU});
   }
 }
 
 (function buildCake(){
   const standY = -0.95;
   addCakeStand(standY);
-  addTier(standY + 0.02, 0.94, 0.56, '#9f1239', '#ec4899', '#5c2416', 16, 2800);
+  addTier(standY + 0.02, 0.94, 0.56, '#9f1239', '#ec4899', '#5c2416', 16, 3600);
   const tY = standY + 0.58;
-  addTier(tY, 0.62, 0.45, '#f9a8d4', '#fff1f2', '#f43f5e', 12, 2000);
+  addTier(tY, 0.62, 0.45, '#f9a8d4', '#fff1f2', '#f43f5e', 12, 2600);
   const topY = tY + 0.45;
-  // rosettes
-  for (let i=0;i<10;i++){
-    const th = (i/10)*TAU, rx = 0.50*Math.cos(th), rz = 0.50*Math.sin(th);
-    for (let k=0;k<36;k++){
-      const t = k/36, a = t*TAU*3;
-      const r = 0.055 * Math.sqrt(1-t*0.8);
-      cakePts.push({x:rx+r*Math.cos(a), y:topY+0.055*t, z:rz+r*Math.sin(a), c: i%2 ? '#e11d48' : '#fef08a', s:1.9, f:0});
+  for (let i=0;i<12;i++){
+    const th = (i/12)*TAU, rx = 0.50*Math.cos(th), rz = 0.50*Math.sin(th);
+    for (let k=0;k<44;k++){
+      const t = k/44, a = t*TAU*3.2;
+      const r = 0.056 * Math.sqrt(1-t*0.8);
+      cakePts.push({x:rx+r*Math.cos(a), y:topY+0.058*t, z:rz+r*Math.sin(a), c: i%2 ? '#fb7185' : '#fef08a', s:1.8, f:0});
     }
   }
-  // 5 candles
   for (let i=0;i<5;i++){
     const frac = (i/4) - 0.5;
     const ang = frac * 1.65;
     addCandle(0.28*Math.sin(ang), topY, 0.18*Math.cos(ang), 0.30 + 0.05*(1-Math.abs(frac)*2));
   }
-  // wispy connector lines
-  for (let i=0;i<360;i++){
+  for (let i=0;i<480;i++){
     const a = surfSamples[Math.floor(rand()*surfSamples.length)];
     const b = surfSamples[Math.floor(rand()*surfSamples.length)];
-    if (Math.abs(a.y - b.y) < 0.08 && Math.abs(a.x - b.x) > 0.35){
-      const z = Math.min(a.z, b.z) - rnd(0.18, 0.45);
-      cakeLines.push({a:{x:a.x,y:a.y,z}, b:{x:b.x,y:b.y,z}, c:'rgba(255,235,205,0.28)'});
+    if (Math.abs(a.y - b.y) < 0.075 && Math.abs(a.x - b.x) > 0.32){
+      const z = Math.min(a.z, b.z) - rnd(0.2, 0.48);
+      cakeLines.push({a:{x:a.x,y:a.y,z}, b:{x:b.x,y:b.y,z}, c:'rgba(255,220,180,0.22)'});
     }
   }
 })();
 
 // ========================
-// 3. MIXED POINT-LINES BOUQUET
-// (Lilies, Sunflowers, Roses, Tulips, Baby's Breath)
+// 3. HIGH-DENSITY MIXED POINT-LINES BOUQUET
+// (Oriental Lilies, Sunflowers, Roses, Tulips, Baby's Breath)
 // ========================
 const bqPts = [], bqLines = [];
 function addStem(x0,y0,z0, x1,y1,z1){
-  const steps = 28;
+  const steps = 38;
   for (let i=0;i<=steps;i++){
     const t = i/steps;
     bqPts.push({
       x:x0+(x1-x0)*t+Math.sin(t*3)*0.02,
       y:y0+(y1-y0)*t,
       z:z0+(z1-z0)*t,
-      role:'stem', s:2.0
+      role:'stem', s:1.9
     });
   }
 }
 function addLily(cx, cy, cz, scale, tilt){
-  // 6 curved speckled petals + golden stamens
   for (let p=0;p<6;p++){
     const ang = (p/6)*TAU + tilt;
     const ca = Math.cos(ang), sa = Math.sin(ang);
-    for (let u=0;u<110;u++){
-      const t = u/110;
+    for (let u=0;u<190;u++){
+      const t = u/190;
       const len = scale * t;
-      const w = scale * 0.28 * Math.sin(Math.PI * Math.pow(t, 0.72));
+      const w = scale * 0.30 * Math.sin(Math.PI * Math.pow(t, 0.72));
       const v = rnd(-1, 1) * w;
-      const cup = -scale * 0.22 * t * t;
+      const cup = -scale * 0.24 * t * t;
       const px = cx + ca*len - sa*v;
       const py = cy + sa*len + ca*v;
       const pz = cz + cup;
-      bqPts.push({x:px, y:py, z:pz, role:'lily', t, s:rnd(1.5,2.5)});
-      if (u % 18 === 0 && t > 0.2 && t < 0.85){
+      bqPts.push({x:px, y:py, z:pz, role:'lily', t, s:rnd(1.3,2.2)});
+      if (u % 14 === 0 && t > 0.16 && t < 0.88){
         bqLines.push({a:{x:cx+ca*len-sa*w, y:cy+sa*len+ca*w, z:pz}, b:{x:cx+ca*len+sa*w, y:cy+sa*len-ca*w, z:pz}, role:'lily'});
       }
     }
-    // stamen
-    const stLen = scale * 0.55;
-    for (let k=0;k<8;k++){
-      const t = k/8;
-      bqPts.push({x:cx+ca*stLen*t, y:cy+sa*stLen*t, z:cz+0.12*t, role:'stamen', s:k===7?3.4:1.6});
+    const stLen = scale * 0.58;
+    for (let k=0;k<10;k++){
+      const t = k/10;
+      bqPts.push({x:cx+ca*stLen*t, y:cy+sa*stLen*t, z:cz+0.13*t, role:'stamen', s:k===9?3.2:1.5});
     }
   }
 }
 function addSunflower(cx, cy, cz, scale){
-  // dark seed center
-  for (let i=0;i<220;i++){
-    const r = scale * 0.34 * Math.sqrt(i/220);
+  for (let i=0;i<320;i++){
+    const r = scale * 0.34 * Math.sqrt(i/320);
     const th = i * 2.39996;
-    bqPts.push({x:cx+r*Math.cos(th), y:cy+r*Math.sin(th), z:cz+0.04, role:'sunCenter', s:2.2});
+    bqPts.push({x:cx+r*Math.cos(th), y:cy+r*Math.sin(th), z:cz+0.04, role:'sunCenter', s:2.0});
   }
-  // golden petals
-  const petals = 16;
+  const petals = 18;
   for (let p=0;p<petals;p++){
     const ang = (p/petals)*TAU;
     const ca = Math.cos(ang), sa = Math.sin(ang);
-    for (let u=0;u<32;u++){
-      const t = u/32;
-      const rad = scale * (0.32 + 0.65*t);
+    for (let u=0;u<48;u++){
+      const t = u/48;
+      const rad = scale * (0.32 + 0.66*t);
       const w = scale * 0.14 * Math.sin(Math.PI * t);
       const v = rnd(-1,1)*w;
-      bqPts.push({x:cx+ca*rad-sa*v, y:cy+sa*rad+ca*v, z:cz-0.06*t, role:'sunPetal', t, s:rnd(1.5,2.4)});
+      bqPts.push({x:cx+ca*rad-sa*v, y:cy+sa*rad+ca*v, z:cz-0.06*t, role:'sunPetal', t, s:rnd(1.4,2.2)});
     }
   }
 }
 function addRose(cx, cy, cz, scale){
-  for (let i=0;i<320;i++){
-    const t = i/320;
-    const th = t * TAU * 6.5;
-    const r = scale * 0.68 * Math.pow(t, 0.85);
+  for (let i=0;i<460;i++){
+    const t = i/460;
+    const th = t * TAU * 7.0;
+    const r = scale * 0.70 * Math.pow(t, 0.85);
     bqPts.push({
       x:cx + r*Math.cos(th),
       y:cy + r*Math.sin(th) + scale*0.08*(1-t),
-      z:cz + 0.14*(1-t),
-      role:'rose', t, s:rnd(1.6,2.8)
+      z:cz + 0.15*(1-t),
+      role:'rose', t, s:rnd(1.4,2.4)
     });
-    if (i % 14 === 0 && i > 20){
+    if (i % 12 === 0 && i > 20){
       const prev = bqPts[bqPts.length-10];
       if (prev) bqLines.push({a:bqPts[bqPts.length-1], b:prev, role:'rose'});
     }
@@ -544,36 +513,35 @@ function addRose(cx, cy, cz, scale){
 function addTulip(cx, cy, cz, scale){
   for (let p=0;p<5;p++){
     const off = (p-2)*0.22;
-    for (let i=0;i<60;i++){
-      const t = i/60;
+    for (let i=0;i<90;i++){
+      const t = i/90;
       const w = scale*0.26*Math.sin(Math.PI*Math.pow(t,0.7));
       const x = cx + off*scale*t + rnd(-w,w);
       const y = cy + scale*(t - 0.35);
       const z = cz + Math.cos(p)*0.08*t;
-      bqPts.push({x, y, z, role:'tulip', t, s:rnd(1.5,2.4)});
+      bqPts.push({x, y, z, role:'tulip', t, s:rnd(1.4,2.2)});
     }
   }
 }
 function addBabysBreath(cx, cy, cz){
-  for (let i=0;i<14;i++){
-    const ox = rnd(-0.28,0.28), oy = rnd(-0.22,0.24), oz = rnd(-0.14,0.14);
-    for (let j=0;j<7;j++){
-      bqPts.push({x:cx+ox+rnd(-0.025,0.025), y:cy+oy+rnd(-0.025,0.025), z:cz+oz+rnd(-0.025,0.025), role:'breath', s:2.4});
+  for (let i=0;i<18;i++){
+    const ox = rnd(-0.30,0.30), oy = rnd(-0.24,0.26), oz = rnd(-0.14,0.14);
+    for (let j=0;j<8;j++){
+      bqPts.push({x:cx+ox+rnd(-0.025,0.025), y:cy+oy+rnd(-0.025,0.025), z:cz+oz+rnd(-0.025,0.025), role:'breath', s:2.2});
     }
   }
 }
 
 (function buildBouquet(){
   const bx = 0, by = -1.05, bz = 0;
-  // Stems meeting at the bouquet wrap
   const flowers = [
-    {type:'lily', x:-0.55, y:0.35, z:0.12, s:0.46, t:0.2},
-    {type:'lily', x:0.52,  y:0.28, z:0.08, s:0.44, t:-0.3},
-    {type:'sun',  x:0.02,  y:0.55, z:0.02, s:0.45},
-    {type:'rose', x:-0.26, y:0.02, z:0.26, s:0.30},
-    {type:'rose', x:0.26,  y:-0.02,z:0.24, s:0.28},
-    {type:'tulip',x:-0.78, y:-0.08,z:-0.08,s:0.36},
-    {type:'tulip',x:0.78,  y:-0.06,z:-0.10,s:0.36},
+    {type:'lily', x:-0.56, y:0.36, z:0.12, s:0.48, t:0.2},
+    {type:'lily', x:0.54,  y:0.29, z:0.08, s:0.46, t:-0.3},
+    {type:'sun',  x:0.02,  y:0.56, z:0.02, s:0.46},
+    {type:'rose', x:-0.26, y:0.02, z:0.26, s:0.31},
+    {type:'rose', x:0.26,  y:-0.02,z:0.24, s:0.29},
+    {type:'tulip',x:-0.78, y:-0.08,z:-0.08,s:0.37},
+    {type:'tulip',x:0.78,  y:-0.06,z:-0.10,s:0.37},
   ];
   flowers.forEach(fl => {
     addStem(bx, by, bz, fl.x, fl.y, fl.z);
@@ -586,11 +554,10 @@ function addBabysBreath(cx, cy, cz){
   addBabysBreath(0.42, 0.54, -0.05);
   addBabysBreath(0.0, 0.16, 0.25);
 
-  // Subtle bouquet paper wrap / ribbon cone
-  for (let i=0;i<360;i++){
-    const t = rand(), th = rnd(-1.1, 1.1);
-    const rad = 0.08 + 0.36 * t;
-    bqPts.push({x:rad*Math.sin(th), y:by + 0.52*t - 0.12, z:0.14*Math.cos(th), role:'wrap', s:1.8});
+  for (let i=0;i<480;i++){
+    const t = rand(), th = rnd(-1.12, 1.12);
+    const rad = 0.08 + 0.37 * t;
+    bqPts.push({x:rad*Math.sin(th), y:by + 0.52*t - 0.12, z:0.14*Math.cos(th), role:'wrap', s:1.6});
   }
 })();
 
@@ -613,7 +580,7 @@ function fitCanvas(cv, ctx){
 
 let t = 0, autoTimer = 0, cakeRot = 0, bqRot = 0, targetRot = 0;
 window.addEventListener('pointermove', e => {
-  targetRot = ((e.clientX / (window.innerWidth || 1)) - 0.5) * 0.6;
+  targetRot = ((e.clientX / (window.innerWidth || 1)) - 0.5) * 0.65;
 });
 
 function proj(p, rot, w, h, scaleK, yOff){
@@ -636,7 +603,7 @@ function render(){
     f.y -= f.vy; f.x += f.vx;
     if (f.y < -0.05){ f.y = 1.05; f.x = Math.random(); }
     fctx.fillStyle = th.palette[f.idx % th.palette.length];
-    fctx.globalAlpha = 0.42 + 0.3*Math.sin(t*2 + f.phase);
+    fctx.globalAlpha = 0.38 + 0.32*Math.sin(t*2 + f.phase);
     fctx.save();
     fctx.translate(f.x*FW, f.y*FH);
     fctx.rotate(t*0.6 + f.phase);
@@ -668,29 +635,26 @@ function render(){
   // Cake scene
   const cs = fitCanvas(cakeCv, cctx);
   cctx.clearRect(0,0,cs.w,cs.h);
-  // 3D floating name above cake
   cctx.save();
   cctx.textAlign = 'center';
   cctx.font = `800 ${Math.round(Math.min(cs.w,cs.h)*0.095)}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
-  cctx.fillStyle = 'rgba(255,255,255,0.92)';
+  cctx.fillStyle = '#fff6ee';
   cctx.shadowColor = th.palette[0];
-  cctx.shadowBlur = 18;
+  cctx.shadowBlur = 22;
   cctx.fillText(recipientName.toUpperCase(), cs.w*0.5, cs.h*0.14 + Math.sin(t*1.6)*4);
-  cctx.font = `700 ${Math.round(Math.min(cs.w,cs.h)*0.042)}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
-  cctx.shadowBlur = 8;
-  cctx.fillStyle = 'rgba(30,27,75,0.82)';
-  cctx.fillText('HAPPY NEW YEAR 2027', cs.w*0.5, cs.h*0.21);
+  cctx.font = `700 ${Math.round(Math.min(cs.w,cs.h)*0.04)}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
+  cctx.shadowBlur = 12;
+  cctx.fillStyle = 'rgba(255,220,175,0.92)';
+  cctx.fillText('HAPPY NEW YEAR 2027', cs.w*0.5, cs.h*0.205);
   cctx.restore();
 
-  // Cake wispy lines
-  cctx.lineWidth = 0.8;
+  cctx.lineWidth = 0.75;
   for (const l of cakeLines){
     const a = proj(l.a, cakeRot, cs.w, cs.h, 1.08, -0.05);
     const b = proj(l.b, cakeRot, cs.w, cs.h, 1.08, -0.05);
     cctx.strokeStyle = l.c;
     cctx.beginPath(); cctx.moveTo(a.x,a.y); cctx.lineTo(b.x,b.y); cctx.stroke();
   }
-  // Cake points
   for (const p of cakePts){
     let y = p.y, x = p.x;
     if (p.f === 1){
@@ -700,27 +664,25 @@ function render(){
     const pr = proj({x,y,z:p.z}, cakeRot, cs.w, cs.h, 1.08, -0.05);
     cctx.fillStyle = p.c;
     cctx.beginPath();
-    cctx.arc(pr.x, pr.y, p.s * (pr.sc / 170), 0, TAU);
+    cctx.arc(pr.x, pr.y, p.s * (pr.sc / 175), 0, TAU);
     cctx.fill();
   }
 
   // Bouquet scene
   const bs = fitCanvas(bqCv, bctx);
   bctx.clearRect(0,0,bs.w,bs.h);
-  // Bouquet wispy lines
-  bctx.lineWidth = 0.9;
+  bctx.lineWidth = 0.85;
   for (const l of bqLines){
-    const a = proj(l.a, bqRot, bs.w, bs.h, 1.15, 0.12);
-    const b = proj(l.b, bqRot, bs.w, bs.h, 1.15, 0.12);
+    const a = proj(l.a, bqRot, bs.w, bs.h, 1.16, 0.12);
+    const b = proj(l.b, bqRot, bs.w, bs.h, 1.16, 0.12);
     bctx.strokeStyle = l.role === 'lily' ? th.lily[1] : th.rose[1];
-    bctx.globalAlpha = 0.35;
+    bctx.globalAlpha = 0.34;
     bctx.beginPath(); bctx.moveTo(a.x,a.y); bctx.lineTo(b.x,b.y); bctx.stroke();
   }
   bctx.globalAlpha = 1;
-  // Bouquet points
   for (const p of bqPts){
-    const pr = proj(p, bqRot, bs.w, bs.h, 1.15, 0.12);
-    let col = '#15803d';
+    const pr = proj(p, bqRot, bs.w, bs.h, 1.16, 0.12);
+    let col = '#22c55e';
     if (p.role === 'lily') col = p.t > 0.72 ? th.lily[2] : (p.t > 0.3 ? th.lily[1] : th.lily[0]);
     else if (p.role === 'stamen') col = '#facc15';
     else if (p.role === 'sunCenter') col = th.sunflower[2];
@@ -728,10 +690,10 @@ function render(){
     else if (p.role === 'rose') col = p.t > 0.65 ? th.rose[2] : (p.t > 0.3 ? th.rose[1] : th.rose[0]);
     else if (p.role === 'tulip') col = p.t > 0.6 ? th.tulip[2] : (p.t > 0.3 ? th.tulip[1] : th.tulip[0]);
     else if (p.role === 'breath') col = th.breath[0];
-    else if (p.role === 'wrap') col = 'rgba(255,248,236,0.85)';
+    else if (p.role === 'wrap') col = 'rgba(255,244,230,0.45)';
     bctx.fillStyle = col;
     bctx.beginPath();
-    bctx.arc(pr.x, pr.y, p.s * (pr.sc / 175), 0, TAU);
+    bctx.arc(pr.x, pr.y, p.s * (pr.sc / 180), 0, TAU);
     bctx.fill();
   }
 
@@ -748,7 +710,6 @@ const nameInput = document.getElementById('nameInput');
 const msgInput = document.getElementById('msgInput');
 const swatchesEl = document.getElementById('swatches');
 const copyBtn = document.getElementById('copyBtn');
-const waBtn = document.getElementById('waBtn');
 const musicBtn = document.getElementById('musicBtn');
 const bgMusic = document.getElementById('bgMusic');
 const letterTo = document.getElementById('letterTo');
@@ -769,7 +730,6 @@ function syncURL(){
 }
 function applyTheme(key){
   currentThemeKey = THEMES[key] ? key : 'pastel';
-  document.documentElement.style.setProperty('--bg', THEMES[currentThemeKey].bg);
   document.querySelectorAll('.swatch').forEach(el => {
     el.classList.toggle('active', el.dataset.key === currentThemeKey);
   });
@@ -808,11 +768,7 @@ msgInput.addEventListener('input', () => {
 copyBtn.addEventListener('click', async () => {
   await navigator.clipboard.writeText(window.location.href);
   copyBtn.textContent = "Copied!";
-  setTimeout(() => copyBtn.textContent = "Copy Link", 1500);
-});
-waBtn.addEventListener('click', () => {
-  const msg = `Happy New Year 2027 ${recipientName}! ✨ Open your 3D cake, bouquet & letter: ${window.location.href}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  setTimeout(() => copyBtn.textContent = "Copy Gift Link", 1500);
 });
 musicBtn.addEventListener('click', async () => {
   if (bgMusic.paused){
