@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy New Year 2027 — 3D Gift</title>
+<style>
+  html,body{
+    margin:0;height:100%;overflow:hidden;touch-action:none;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(135deg,#7dd3fc 0%,#c4b5fd 38%,#f9a8d4 72%,#fde68a 100%);
+    background-size:200% 200%;
+    animation:aurora 14s ease infinite;
+  }
+  @keyframes aurora{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+
+  /* Frosted Glass Top Controls */
+  .gift-ui{
+    position:fixed;top:16px;right:16px;z-index:10;
+    display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+  }
+  .top-row{display:flex;gap:8px;align-items:center}
+  .glass-btn{
+    background:rgba(255,255,255,0.42);
+    border:1px solid rgba(255,255,255,0.75);
+    color:#1e1b4b;
+    padding:8px 14px;border-radius:999px;
+    font-size:12px;font-weight:600;letter-spacing:0.03em;cursor:pointer;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 4px 16px rgba(30,27,75,0.12);
+    transition:all .2s ease;
+  }
+  .glass-btn:hover{background:rgba(255,255,255,0.68);transform:translateY(-1px)}
+
+  .gift-panel{
+    display:none;flex-direction:column;gap:8px;
+    background:rgba(255,255,255,0.52);
+    border:1px solid rgba(255,255,255,0.82);
+    padding:14px;border-radius:16px;width:230px;
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 12px 32px rgba(30,27,75,0.18);
+  }
+  .gift-panel.open{display:flex}
+  .gift-panel label{
+    font-size:11px;font-weight:700;color:#312e81;
+    letter-spacing:0.06em;text-transform:uppercase;
+  }
+  .gift-panel input{
+    background:rgba(255,255,255,0.78);
+    border:1px solid rgba(139,92,246,0.35);
+    border-radius:10px;padding:9px 11px;
+    color:#1e1b4b;font-size:14px;font-weight:600;outline:none;width:100%;box-sizing:border-box;
+  }
+  .gift-panel input:focus{border-color:#ec4899;background:#fff}
+  .btn-row{display:flex;gap:6px}
+  .share-btn{
+    flex:1;
+    background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);
+    border:none;border-radius:10px;padding:9px 10px;
+    color:#fff;font-weight:700;font-size:12px;cursor:pointer;
+    transition:opacity .2s ease;
+  }
+  .share-btn.wa{
+    background:linear-gradient(135deg,#10b981,#059669);
+  }
+  .share-btn:hover{opacity:0.9}
+
+  .hint{
+    position:fixed;bottom:34px;left:50%;transform:translateX(-50%);
+    z-index:5;pointer-events:none;user-select:none;
+    font-size:11px;font-weight:600;letter-spacing:0.08em;
+    color:rgba(30,27,75,0.52);
+  }
+
+  /* Creator watermark at bottom */
+  .watermark{
+    position:fixed;bottom:12px;left:50%;transform:translateX(-50%);
+    z-index:5;pointer-events:none;user-select:none;
+    font-size:12px;font-weight:600;letter-spacing:0.2em;text-transform:lowercase;
+    color:rgba(30,27,75,0.55);
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- Song placeholder: upload your MP3 to the repo and name it song.mp3 -->
+<audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+<div class="gift-ui">
+  <div class="top-row">
+    <button class="glass-btn" id="musicBtn" type="button">♪ Music: OFF</button>
+    <button class="glass-btn" id="toggleBtn" type="button">✎ Personalize</button>
+  </div>
+  <div class="gift-panel" id="giftPanel">
+    <label for="nameInput">Recipient's Name</label>
+    <input id="nameInput" type="text" maxlength="16" placeholder="Enter name..." autocomplete="off">
+    <div class="btn-row">
+      <button class="share-btn" id="copyBtn" type="button">Copy Link</button>
+      <button class="share-btn wa" id="waBtn" type="button">WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="hint">TAP ANYWHERE FOR FIREWORKS</div>
+<div class="watermark">chahat mishra</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let recipientName = (params.get('to') || params.get('name') || "YOU").trim().slice(0, 16) || "YOU";
+
+const TAU = Math.PI * 2;
+const cv = document.getElementById('gl');
+const ctx = cv.getContext('2d');
+
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  cv.width = W * DPR;
+  cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Vibrant colourful palette
+const PALETTE = ['#ff3e9d', '#ff9f1c', '#ffe600', '#00f5d4', '#3b82f6', '#a855f7', '#ffffff'];
+
+// Stroke font for 3D point-lines text
+const FONT = {
+  ' ': [],
+  A: [[[0,0],[0.5,1],[1,0]], [[0.2,0.38],[0.8,0.38]]],
+  B: [[[0,0],[0,1],[0.68,1],[0.95,0.85],[0.95,0.65],[0.68,0.5],[0,0.5]], [[0.68,0.5],[1,0.35],[1,0.15],[0.68,0],[0,0]]],
+  C: [[[1,0.82],[0.75,1],[0.25,1],[0,0.75],[0,0.25],[0.25,0],[0.75,0],[1,0.18]]],
+  D: [[[0,0],[0,1],[0.62,1],[1,0.72],[1,0.28],[0.62,0],[0,0]]],
+  E: [[[1,1],[0,1],[0,0],[1,0]], [[0,0.5],[0.78,0.5]]],
+  F: [[[0,0],[0,1],[1,1]], [[0,0.52],[0.75,0.52]]],
+  G: [[[1,0.82],[0.75,1],[0.25,1],[0,0.75],[0,0.25],[0.25,0],[0.85,0],[1,0.2],[1,0.48],[0.55,0.48]]],
+  H: [[[0,0],[0,1]], [[1,0],[1,1]], [[0,0.5],[1,0.5]]],
+  I: [[[0.2,1],[0.8,1]], [[0.5,0],[0.5,1]], [[0.2,0],[0.8,0]]],
+  J: [[[0.2,1],[0.85,1]], [[0.65,1],[0.65,0.22],[0.42,0],[0.18,0],[0,0.22]]],
+  K: [[[0,0],[0,1]], [[1,1],[0.1,0.48],[1,0]]],
+  L: [[[0,1],[0,0],[0.95,0]]],
+  M: [[[0,0],[0,1],[0.5,0.38],[1,1],[1,0]]],
+  N: [[[0,0],[0,1],[1,0],[1,1]]],
+  O: [[[0.25,1],[0.75,1],[1,0.75],[1,0.25],[0.75,0],[0.25,0],[0,0.25],[0,0.75],[0.25,1]]],
+  P: [[[0,0],[0,1],[0.72,1],[1,0.82],[1,0.68],[0.72,0.5],[0,0.5]]],
+  Q: [[[0.25,1],[0.75,1],[1,0.75],[1,0.25],[0.75,0],[0.25,0],[0,0.25],[0,0.75],[0.25,1]], [[0.62,0.32],[1.05,-0.06]]],
+  R: [[[0,0],[0,1],[0.72,1],[1,0.82],[1,0.68],[0.72,0.5],[0,0.5]], [[0.55,0.5],[1,0]]],
+  S: [[[0.95,0.84],[0.72,1],[0.25,1],[0.02,0.82],[0.05,0.62],[0.95,0.38],[0.98,0.18],[0.72,0],[0.25,0],[0.02,0.18]]],
+  T: [[[0,1],[1,1]], [[0.5,0],[0.5,1]]],
+  U: [[[0,1],[0,0.25],[0.25,0],[0.75,0],[1,0.25],[1,1]]],
+  V: [[[0,1],[0.5,0],[1,1]]],
+  W: [[[0,1],[0.25,0],[0.5,0.58],[0.75,0],[1,1]]],
+  X: [[[0,1],[1,0]], [[1,1],[0,0]]],
+  Y: [[[0,1],[0.5,0.5],[1,1]], [[0.5,0.5],[0.5,0]]],
+  Z: [[[0,1],[1,1],[0,0],[1,0]]],
+  '0': [[[0.25,1],[0.75,1],[1,0.75],[1,0.25],[0.75,0],[0.25,0],[0,0.25],[0,0.75],[0.25,1]]],
+  '1': [[[0.25,0.8],[0.5,1],[0.5,0]], [[0.2,0],[0.8,0]]],
+  '2': [[[0.1,0.78],[0.32,1],[0.72,1],[0.95,0.78],[0.9,0.55],[0.05,0],[0.95,0]]],
+  '3': [[[0.1,0.85],[0.35,1],[0.75,1],[0.95,0.78],[0.72,0.52],[0.4,0.52]], [[0.72,0.52],[0.98,0.26],[0.75,0],[0.3,0],[0.08,0.16]]],
+  '4': [[[0.75,0],[0.75,1],[0.05,0.32],[0.98,0.32]]],
+  '5': [[[0.92,1],[0.12,1],[0.1,0.55],[0.72,0.58],[0.96,0.34],[0.75,0],[0.25,0],[0.06,0.16]]],
+  '6': [[[0.85,0.86],[0.62,1],[0.28,1],[0.05,0.72],[0.05,0.24],[0.28,0],[0.74,0],[0.96,0.24],[0.74,0.48],[0.08,0.48]]],
+  '7': [[[0.05,1],[0.95,1],[0.35,0]]],
+  '8': [[[0.3,0.52],[0.1,0.72],[0.3,1],[0.7,1],[0.9,0.72],[0.7,0.52],[0.3,0.52],[0.06,0.26],[0.28,0],[0.72,0],[0.94,0.26],[0.7,0.52]]],
+  '9': [[[0.92,0.52],[0.26,0.52],[0.04,0.76],[0.26,1],[0.72,1],[0.95,0.76],[0.95,0.26],[0.72,0],[0.28,0],[0.12,0.14]]],
+  '!': [[[0.5,1],[0.5,0.3]], [[0.5,0.08],[0.5,0]]],
+  '&': [[[0.95,0],[0.15,0.72],[0.35,1],[0.65,1],[0.78,0.78],[0.1,0.25],[0.35,0],[0.72,0],[0.98,0.32]]],
+  '-': [[[0.15,0.5],[0.85,0.5]]],
+  '.': [[[0.45,0.05],[0.55,0.05]]],
+};
+
+let points3D = [];
+let lines3D = [];
+
+function buildLine3D(text, yCenter, charW, charH, spacing, zOff, curveZ, hueShift) {
+  const chars = text.toUpperCase().split('');
+  const totalW = chars.length * charW + Math.max(0, chars.length - 1) * spacing;
+  const startX = -totalW * 0.5;
+
+  chars.forEach((ch, idx) => {
+    const strokes = FONT[ch];
+    if (!strokes) return;
+    const x0 = startX + idx * (charW + spacing);
+    const charHue = (hueShift + idx * 32) % 360;
+
+    for (const poly of strokes) {
+      for (let s = 0; s < poly.length - 1; s++) {
+        const a = poly[s], b = poly[s + 1];
+        const steps = 10;
+        let prev = null;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = x0 + (a[0] + (b[0] - a[0]) * t) * charW;
+          const y = yCenter - (a[1] + (b[1] - a[1]) * t - 0.5) * charH;
+          const nx = x / (totalW * 0.55 || 1);
+          const z = zOff + curveZ * (1 - nx * nx);
+          const pt = { x, y, z, hue: charHue + t * 25 };
+          if (prev) lines3D.push({ a: prev, b: pt, hue: charHue });
+          prev = pt;
+          if (i % 2 === 0) {
+            points3D.push({
+              x: x + (Math.random() - 0.5) * 0.03,
+              y: y + (Math.random() - 0.5) * 0.03,
+              z: z + (Math.random() - 0.5) * 0.05,
+              hue: charHue,
+              phase: Math.random() * TAU
+            });
+          }
+        }
+      }
+    }
+  });
+}
+
+function rebuildText() {
+  points3D = [];
+  lines3D = [];
+  // Big 2027 centerpiece
+  buildLine3D("2027", -0.25, 0.55, 0.85, 0.16, 0.1, 0.25, 320);
+  // Subtitle
+  buildLine3D("HAPPY NEW YEAR", -1.02, 0.17, 0.24, 0.06, 0.0, 0.18, 190);
+  // Personalized Recipient Name
+  const len = recipientName.length;
+  const cw = Math.min(0.28, 2.3 / Math.max(len, 4));
+  buildLine3D(recipientName, 0.62, cw, cw * 1.45, cw * 0.28, 0.18, 0.22, 40);
+}
+rebuildText();
+
+// Floating colourful sparkles / confetti
+const floaters = Array.from({ length: 85 }, () => ({
+  x: Math.random() * 2 - 1,
+  y: Math.random() * 2 - 1,
+  r: 2 + Math.random() * 4.5,
+  vy: 0.0004 + Math.random() * 0.0009,
+  vx: (Math.random() - 0.5) * 0.0005,
+  color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+  phase: Math.random() * TAU
+}));
+
+// Interactive Fireworks
+const sparks = [];
+function burstFirework(cx, cy) {
+  const count = 46;
+  const baseHue = Math.random() * 360;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * TAU + (Math.random() - 0.5) * 0.18;
+    const spd = 2.2 + Math.random() * 4.8;
+    sparks.push({
+      x: cx, y: cy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      life: 1,
+      decay: 0.014 + Math.random() * 0.014,
+      color: `hsl(${(baseHue + Math.random() * 80) % 360}, 95%, ${60 + Math.random() * 25}%)`,
+      size: 2.2 + Math.random() * 3.2
+    });
+  }
+}
+
+let autoFireTimer = 0;
+let rotY = 0;
+let targetRotY = 0;
+let t = 0;
+
+function project(p) {
+  const c = Math.cos(rotY), s = Math.sin(rotY);
+  const rx = p.x * c - p.z * s;
+  const rz = p.x * s + p.z * c;
+  const scale = Math.min(W, H) * 0.34 / (2.4 - rz);
+  return {
+    sx: W * 0.5 + rx * scale,
+    sy: H * 0.52 + p.y * scale,
+    scale
+  };
+}
+
+function animate() {
+  t += 0.025;
+  rotY += (Math.sin(t * 0.45) * 0.28 + targetRotY - rotY) * 0.05;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle floating confetti dots
+  for (const f of floaters) {
+    f.y -= f.vy;
+    f.x += f.vx + Math.sin(t + f.phase) * 0.0003;
+    if (f.y < -1.1) f.y = 1.1;
+    const px = (f.x * 0.5 + 0.5) * W;
+    const py = (f.y * 0.5 + 0.5) * H;
+    ctx.beginPath();
+    ctx.arc(px, py, f.r, 0, TAU);
+    ctx.fillStyle = f.color;
+    ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 2 + f.phase);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Draw 3D point-lines
+  ctx.lineCap = 'round';
+  for (const l of lines3D) {
+    const a = project(l.a);
+    const b = project(l.b);
+    const hue = (l.hue + t * 40) % 360;
+    ctx.strokeStyle = `hsla(${hue}, 92%, 52%, 0.78)`;
+    ctx.lineWidth = Math.max(1.8, a.scale * 0.012);
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+    ctx.stroke();
+  }
+
+  // Draw glowing 3D points
+  for (const p of points3D) {
+    const pr = project(p);
+    const hue = (p.hue + t * 45) % 360;
+    const pulse = 1 + 0.38 * Math.sin(t * 3 + p.phase);
+    ctx.beginPath();
+    ctx.arc(pr.sx, pr.sy, Math.max(1.6, pr.scale * 0.011 * pulse), 0, TAU);
+    ctx.fillStyle = `hsl(${hue}, 100%, 72%)`;
+    ctx.fill();
+  }
+
+  // Auto fireworks every ~1.8s
+  autoFireTimer += 0.016;
+  if (autoFireTimer > 1.8) {
+    autoFireTimer = 0;
+    burstFirework(W * (0.18 + Math.random() * 0.64), H * (0.18 + Math.random() * 0.45));
+  }
+
+  // Update & draw firework sparks
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const sp = sparks[i];
+    sp.x += sp.vx;
+    sp.y += sp.vy;
+    sp.vy += 0.085; // gravity
+    sp.vx *= 0.985;
+    sp.life -= sp.decay;
+    if (sp.life <= 0) {
+      sparks.splice(i, 1);
+      continue;
+    }
+    ctx.globalAlpha = sp.life;
+    ctx.fillStyle = sp.color;
+    ctx.beginPath();
+    ctx.arc(sp.sx || sp.x, sp.sy || sp.y, sp.size * sp.life, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Tap/click for fireworks + subtle tilt
+cv.addEventListener('pointerdown', e => {
+  burstFirework(e.clientX, e.clientY);
+});
+window.addEventListener('pointermove', e => {
+  targetRotY = ((e.clientX / W) - 0.5) * 0.45;
+});
+
+// UI Controls
+const toggleBtn = document.getElementById('toggleBtn');
+const giftPanel = document.getElementById('giftPanel');
+const nameInput = document.getElementById('nameInput');
+const copyBtn = document.getElementById('copyBtn');
+const waBtn = document.getElementById('waBtn');
+const musicBtn = document.getElementById('musicBtn');
+const bgMusic = document.getElementById('bgMusic');
+
+nameInput.value = recipientName === "YOU" ? "" : recipientName;
+
+toggleBtn.addEventListener('click', () => {
+  giftPanel.classList.toggle('open');
+});
+
+nameInput.addEventListener('input', () => {
+  recipientName = (nameInput.value.trim() || "YOU").slice(0, 16);
+  const url = new URL(window.location.href);
+  if (recipientName === "YOU") url.searchParams.delete('to');
+  else url.searchParams.set('to', recipientName);
+  window.history.replaceState({}, '', url);
+  rebuildText();
+});
+
+copyBtn.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(window.location.href);
+  copyBtn.textContent = "Copied!";
+  setTimeout(() => copyBtn.textContent = "Copy Link", 1500);
+});
+
+waBtn.addEventListener('click', () => {
+  const msg = `Happy New Year 2027 ${recipientName}! ✨ Open your 3D gift: ${window.location.href}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+});
+
+musicBtn.addEventListener('click', async () => {
+  if (bgMusic.paused) {
+    try {
+      await bgMusic.play();
+      musicBtn.textContent = "♪ Music: ON";
+    } catch {
+      musicBtn.textContent = "♪ Add song.mp3";
+    }
+  } else {
+    bgMusic.pause();
+    musicBtn.textContent = "♪ Music: OFF";
+  }
+});
+</script>
+</body>
+</html>
