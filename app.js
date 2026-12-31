@@ -121,8 +121,7 @@
   const cakeCv = document.getElementById('cakeCanvas');
   const cctx = cakeCv.getContext('2d');
   const bqCv = document.getElementById('bouquetCanvas');
-  const bctx = bqCv.getContext('2d');
-
+ 
   function fitCanvas(cv, ctx) {
     const rect = cv.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -190,10 +189,9 @@
     }
 
     // Draw Single Hero Flower
-    if (window.FlowerScene) {
-      const fs = fitCanvas(bqCv, bctx);
-      window.FlowerScene.draw(bctx, fs.w, fs.h, flRot, t, currentFlower, th);
-    }
+    if (window.FlowerScene && window.FlowerScene.drawWebGL) {
+  window.FlowerScene.drawWebGL(bqCv, flRot, t, currentFlower, th);
+}
 
     requestAnimationFrame(loop);
   }
